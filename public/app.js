@@ -14,14 +14,20 @@
 
   /* ---------- 平台配色 ---------- */
   // color = 平台主色；fg = 该色块上的文字色（浅色平台用深字，保证对比度）
+  // color 平台主色 / fg 色块上的文字色 / soft 选中态的淡底 / hollow 空心形态
   var PLATFORM_STYLES = {
-    '京东':   { color: '#E1251B', fg: '#FFFFFF', hollow: false },
-    '淘宝':   { color: '#FFB400', fg: '#4A2C00', hollow: false },  // 淘宝黄，浅底配深字
-    '抖店':   { color: '#1C7DFF', fg: '#FFFFFF', hollow: false },  // 抖店为蓝
-    '拼多多': { color: '#E22E24', fg: '#FFFFFF', hollow: true  }   // 与京东红撞色，用空心区分
+    '京东':   { color: '#E1251B', fg: '#FFFFFF', soft: 'rgba(225,37,27,.12)', hollow: false },
+    '淘宝':   { color: '#FFB400', fg: '#4A2C00', soft: 'rgba(255,180,0,.18)', hollow: false },
+    '抖店':   { color: '#1C7DFF', fg: '#FFFFFF', soft: 'rgba(28,125,255,.12)', hollow: false },
+    '拼多多': { color: '#E22E24', fg: '#FFFFFF', soft: 'rgba(226,46,36,.12)', hollow: true  }
   };
   var PLATFORM_ORDER = ['京东', '淘宝', '抖店', '拼多多'];
-  var FALLBACK = { color: '#8C8578', fg: '#FFFFFF', hollow: false };
+  var FALLBACK = { color: '#8C8578', fg: '#FFFFFF', soft: 'rgba(140,133,120,.14)', hollow: false };
+
+  /* 统一拼出 CSS 变量，避免每处都写一遍 */
+  function pcVars(s) {
+    return '--pc:' + s.color + ';--pc-fg:' + (s.fg || '#FFFFFF') + ';--pc-soft:' + (s.soft || 'rgba(140,133,120,.14)');
+  }
 
   var TYPE_ORDER = ['品牌旗舰店', '品牌专卖店', '设计集合店', '工厂店', '个人白牌'];
 
@@ -262,7 +268,7 @@
       var s = platInfo(p);
       var on = !!STATE.plats[p];
       return '<button class="chip' + (on ? ' on' : '') + (s.hollow ? ' hollow' : '') + '"'
-        + ' data-p="' + esc(p) + '" style="--pc:' + s.color + ';--pc-fg:' + (s.fg || '#FFFFFF') + '">'
+        + ' data-p="' + esc(p) + '" style="' + pcVars(s) + '">'
         + '<span class="dot"></span>' + esc(p) + '<span class="n">' + (counts[p] || 0) + '</span></button>';
     }).join('');
 
@@ -312,7 +318,7 @@
       var initial = (r.shop || '?').slice(0, 1);
 
       return '<a class="row' + stCls + '" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer"'
-        + ' style="--pc:' + s.color + ';--pc-fg:' + (s.fg || '#FFFFFF') + '" title="' + esc(r.title || r.shop) + '">'
+        + ' style="' + pcVars(s) + '" title="' + esc(r.title || r.shop) + '">'
         +   '<span class="pbar"></span>'
         +   '<span class="thumb">'
         +     '<span class="im"><img src="' + esc(imgSrc(r.img)) + '" alt="" loading="lazy" onload="__imgOk(this)" onerror="__imgFail(this)"></span>'
@@ -321,7 +327,7 @@
         +   '</span>'
         +   '<span class="info">'
         +     '<span class="l1"><b class="shop">' + esc(r.shop) + '</b>'
-        +       '<span class="badge' + (s.hollow ? ' hollow' : '') + '" style="--pc:' + s.color + ';--pc-fg:' + (s.fg || '#FFFFFF') + '">' + esc(r.platform) + '</span></span>'
+        +       '<span class="badge' + (s.hollow ? ' hollow' : '') + '" style="' + pcVars(s) + '">' + esc(r.platform) + '</span></span>'
         +     '<span class="l2">' + parts.join('<span class="sep">·</span>') + '</span>'
         +   '</span>'
         +   '<span class="price">'
@@ -355,7 +361,7 @@
 
     var head = '<tr><th class="corner">店铺类型 \\ 平台</th>' + plats.map(function (p) {
       var s = platInfo(p);
-      return '<th' + (s.hollow ? ' class="hollow"' : '') + ' style="--pc:' + s.color + ';--pc-fg:' + (s.fg || '#FFFFFF') + '"><span class="dot"></span>' + esc(p) + '</th>';
+      return '<th' + (s.hollow ? ' class="hollow"' : '') + ' style="' + pcVars(s) + '"><span class="dot"></span>' + esc(p) + '</th>';
     }).join('') + '</tr>';
 
     var body = types.map(function (t) {
@@ -489,6 +495,28 @@
     clearTimeout(rt);
     rt = setTimeout(syncSticky, 120);
   });
+
+  /* ============ 深浅色 ============ */
+  (function () {
+    var btn = $('#theme');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (dark) document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', 'dark');
+      try { localStorage.setItem('lc-theme', dark ? 'light' : 'dark'); } catch (e) {}
+      syncSticky();
+    });
+    /* 跟随系统（用户没手动选过时） */
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', function (e) {
+      var saved = null;
+      try { saved = localStorage.getItem('lc-theme'); } catch (err) {}
+      if (saved) return;
+      if (e.matches) document.documentElement.setAttribute('data-theme', 'dark');
+      else document.documentElement.removeAttribute('data-theme');
+    });
+  })();
 
   /* ============ 启动 ============ */
   function boot(data) {

@@ -4,16 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>数据录入 · 灯具竞品比价</title>
+<script>(function(){try{var t=localStorage.getItem("lc-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
 <style>
+  /* 与看板同一套 token（对齐 nav.3x3.top） */
   :root{
-    --bg:#FAF8F5; --surface:#fff; --surface-2:#FDFBF8;
-    --border:#EDE4D8; --border-2:#E0D5C6;
-    --text:#221E1A; --text-2:#6B635A; --text-3:#9A9083;
-    --accent:#8B5E3C; --accent-soft:rgba(139,94,60,.12);
-    --bad:#C0392B; --bad-soft:rgba(192,57,43,.07);
-    --ok:#2E7D5B;
+    --bg:#f6f7fb; --surface:#fff; --surface-2:#f8fafc;
+    --border:#14182817; --border-2:#14182829;
+    --text:#1a1d27; --text-2:#64748b; --text-3:#94a3b8;
+    --accent:#6366f1; --accent-soft:#6366f11f; --accent-border:#a5b4fc;
+    --grad:linear-gradient(135deg,#6366f1,#a855f7);
+    --bad:#dc2626; --bad-soft:#fef2f2;
+    --ok:#16a34a; --warn:#d97706; --warn-bg:#fff7ed;
     --radius:12px;
     --barh:56px;
+    --bar-bg:#ffffffd9;
+    --shadow:0 1px 2px #0f172a08, 0 4px 16px #0f172a0a;
+  }
+  [data-theme=dark]{
+    --bg:#0c1220; --surface:#141d30; --surface-2:#101828;
+    --border:#23314c; --border-2:#2f4164;
+    --text:#e7edf9; --text-2:#93a1bb; --text-3:#677694;
+    --accent:#818cf8; --accent-soft:#818cf829; --accent-border:#818cf86b;
+    --bad:#f87171; --bad-soft:#f8717114;
+    --ok:#4ade80; --warn:#fbbf24; --warn-bg:#fbbf2414;
+    --bar-bg:#0c1220d9;
+    --shadow:0 1px 2px #00000052, 0 4px 16px #00000057;
+    color-scheme:dark;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
@@ -26,15 +42,17 @@
 
   /* ---------- 顶栏 ---------- */
   .bar{
-    position:sticky;top:0;z-index:30;background:rgba(250,248,245,.94);
-    backdrop-filter:blur(8px);border-bottom:1px solid var(--border);
+    position:sticky;top:0;z-index:30;background:var(--bar-bg);
+    -webkit-backdrop-filter:saturate(180%) blur(16px);
+    backdrop-filter:saturate(180%) blur(16px);
+    border-bottom:1px solid #e2e8f0cc;
   }
   .bar-in{
     max-width:100%;padding:0 18px;min-height:56px;
     display:flex;align-items:center;gap:14px;flex-wrap:wrap;
   }
   .ttl{display:flex;align-items:baseline;gap:10px;min-width:0}
-  .ttl strong{font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .ttl strong{font-size:15px;font-weight:750;letter-spacing:-.3px}
   .ttl .sub{
     font-size:11.5px;color:var(--text-3);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -43,22 +61,26 @@
   .acts{display:flex;align-items:center;gap:7px;margin-left:auto;flex-wrap:wrap}
   .btn{
     display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;
-    background:var(--surface);border:1px solid var(--border-2);border-radius:8px;
+    background:var(--surface);border:1px solid var(--border);border-radius:9px;
     font-size:12.5px;color:var(--text-2);cursor:pointer;white-space:nowrap;
+    box-shadow:var(--shadow);
     transition:border-color .13s,background .13s,color .13s;
   }
-  .btn:hover{border-color:var(--accent);color:var(--accent)}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  .btn.primary:hover{background:#7A5233;color:#fff}
+  .btn:hover{border-color:var(--accent-border);color:var(--accent)}
+  .btn.primary{
+    background:var(--grad);border-color:transparent;color:#fff;font-weight:650;
+    box-shadow:0 4px 12px #6366f13d;
+  }
+  .btn.primary:hover{filter:brightness(1.06);color:#fff}
   .btn.ghost{background:transparent}
   .btn:active{transform:translateY(.5px)}
 
   .banner{
     padding:8px 18px;font-size:12px;color:var(--text-2);
-    background:#FFF9EC;border-top:1px solid #F0E3C6;
+    background:var(--warn-bg);border-top:1px solid color-mix(in srgb,var(--warn) 22%,transparent);
     display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   }
-  .banner b{color:#8A6A16}
+  .banner b{color:var(--warn)}
   .banner .link{color:var(--accent);text-decoration:underline;cursor:pointer}
 
   /* ---------- 提示条 ---------- */
@@ -78,15 +100,15 @@
   thead th{
     position:sticky;top:0;z-index:12;
     background:var(--surface-2);border-bottom:1px solid var(--border);
-    padding:8px 8px 7px;font-size:11px;font-weight:600;color:var(--text-2);
+    padding:8px 8px 7px;font-size:11px;font-weight:650;color:var(--text-2);
     white-space:nowrap;
-    box-shadow:0 3px 8px -4px rgba(60,44,28,.28);
+    box-shadow:0 3px 8px -4px #0f172a1f;
   }
   thead th .req{color:var(--bad);margin-left:1px}
   thead th .k{display:block;font-size:9.5px;font-weight:400;color:var(--text-3);letter-spacing:.02em}
 
   tbody td{border-bottom:1px solid var(--border);position:relative;background:var(--surface)}
-  tbody tr:nth-child(even) td{background:#FEFDFB}
+  tbody tr:nth-child(even) td{background:var(--surface)}
   tbody tr:hover td{background:var(--surface-2)}
   tbody tr.badrow td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 
@@ -113,7 +135,7 @@
   .uc .cell{padding-right:28px}
   .uc .mini{
     position:absolute;right:4px;width:22px;height:22px;border-radius:4px;object-fit:cover;
-    border:1px solid var(--border);display:none;background:#F5F0E7;pointer-events:none;
+    border:1px solid var(--border);display:none;background:var(--surface-2);pointer-events:none;
   }
   .uc .mini.on{display:block}
 
@@ -124,14 +146,14 @@
     text-align:center;font-size:11px;color:var(--text-3);
     font-variant-numeric:tabular-nums;
   }
-  tbody td.ix{background:#FDFAF6}
+  tbody td.ix{background:var(--surface-2)}
   thead th.ix{z-index:14}
   th.op,td.op{
     position:sticky;right:0;z-index:11;width:70px;
     background:var(--surface-2);border-left:1px solid var(--border);
     text-align:center;white-space:nowrap;
   }
-  tbody td.op{background:#FDFAF6}
+  tbody td.op{background:var(--surface-2)}
   thead th.op{z-index:14}
   .opb{
     display:inline-block;width:24px;height:24px;padding:0;
@@ -139,13 +161,13 @@
     color:var(--text-3);cursor:pointer;font-size:12px;line-height:22px;text-align:center;
   }
   .opb:hover{border-color:var(--border-2);color:var(--accent);background:var(--surface)}
-  .opb.del:hover{color:var(--bad);border-color:#E8C4BE}
+  .opb.del:hover{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 34%,transparent)}
 
   /* ---------- toast ---------- */
   .toast{
     position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
-    background:#2A2521;color:#fff;font-size:12.5px;padding:9px 16px;border-radius:9px;
-    box-shadow:0 8px 24px rgba(34,30,26,.22);
+    background:#111827;color:#fff;font-size:12.5px;padding:9px 16px;border-radius:10px;
+    box-shadow:0 8px 24px #0f172a3d;
     opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;
   }
   .toast.on{opacity:1;transform:translate(-50%,0)}
