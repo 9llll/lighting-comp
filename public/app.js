@@ -202,6 +202,7 @@
     var box = $('#dist');
     if (!list.length) {
       box.innerHTML = '';
+      box.style.display = 'none';
       $('#disthint').textContent = '';
       if ($('#distlegend')) $('#distlegend').innerHTML = '';
       return;
@@ -210,6 +211,17 @@
     var prices = list.map(function (r) { return r.price; });
     var min = Math.min.apply(null, prices);
     var max = Math.max.apply(null, prices);
+
+    /* 少于 4 家时分段没有意义，画出来只是一排小方块 */
+    if (list.length < 4) {
+      box.innerHTML = '';
+      box.style.display = 'none';
+      if ($('#distlegend')) $('#distlegend').innerHTML = '';
+      $('#disthint').textContent = '收录满 4 家后显示分布';
+      return;
+    }
+    box.style.display = '';
+
     var N = 8;
     var span = max - min || 1;
     var buckets = [];
