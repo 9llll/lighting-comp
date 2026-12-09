@@ -20,6 +20,7 @@ lighting-comp/
 │   ├── edit.html               ← 表格录入页（推荐用这个改数据）
 │   ├── 404.html                ← 地址敲错时的提示页
 │   ├── data/compare.csv        ← 数据只改这个文件
+│   ├── fonts/maple-ui/         ← 与 3x3.top 同款字体（私有，别外传）
 │   └── images/                 ← 示例图表（换成真实图后建议删掉）
 ├── functions/api/img.js        ← 可选：图片代理（默认不启用）
 └── README.md
@@ -44,8 +45,13 @@ lighting-comp/
 两套 token 都在 `style.css` 开头，`[data-theme=dark]` 一块就是全部暗色值。
 
 平台色（红/黄/蓝）是数据语义，不参与主题切换：
-京东 `#E1251B` 实心、淘宝 `#FFB400` 浅底深字、抖店 `#1C7DFF` 实心、拼多多 `#E22E24` 空心/斜纹。
+京东 `#E1251B` 实心、淘宝 `#FFB400` 浅底深字、抖店 `#1C7DFF` 实心、拼多多 `#E22E24` 空心（红底和京东太近，用空心区分）。
+价格分布图不再用平台大色块：柱子只表示该价位有几家（主色淡渐变），平台构成是柱子下方一排 5px 小圆点。
 所有平台相关样式从 `app.js` 的 `PLATFORM_STYLES` 一处读取。
+
+**字体**：`public/fonts/maple-ui/` 是与 https://www.3x3.top 同款的 **Maple UI**（子集版，regular + bold 共约 80 KB，覆盖 4200+ 常用字，本站文案覆盖率 98.8%）。
+`@font-face` 写在 `style.css` 和 `edit.html` 顶部，`font-family` 栈与导航站一致。
+> 这是商业字体，随仓库分发属于再分发。**仓库务必保持私有**，不要把 `fonts/maple-ui/` 放到公开站点或开源仓库里。
 
 ## 二、部署（约 15 分钟，只需做一次）
 
@@ -61,7 +67,7 @@ lighting-comp/
 5. **加访问保护**：`Zero Trust` → `Access` → `Applications` → `Add an application` → `Self-hosted`
    - Application domain 填你的 `*.pages.dev` 域名
    - Policy 选 `Emails`，填入团队邮箱（最多 50 人免费）
-6. 完成。之后每次往仓库提交，Cloudflare 会自动重新构建，**不用再做任何部署操作**
+6. 完成。之后每次往仓库提交（含在 `/edit.html` 点「发布上线」），Cloudflare 会自动重新构建，**不用再做任何部署操作**
 
 > 想用自己的域名：在 Pages 项目里点 `Custom domains` 绑定即可，Access 的域名同步换掉。
 
@@ -74,12 +80,28 @@ lighting-comp/
 - **单元格直接填空**，平台 / 品类 / 店铺类型 / 头数 / 含光源 / 包邮 是下拉，不用记写法
 - **必填列标 `*`**，填错立刻红框，顶部统计条会显示「N 行待修」
 - <kbd>Tab</kbd> 下一格、<kbd>Enter</kbd> 同列下一行；从 Excel 复制一行（Tab 分隔）直接粘贴，会自动向右填满
+- **勾选最左侧方框**（表头方框=全选），底部会浮出批量条：批量改平台 / 品类 / 店铺类型 / 采集日期等字段、复制选中、删除选中
 - **改动自动存本机浏览器**，关掉再开还在
 - 点「检测图片」能扫出打不开的主图 URL
-- 改完点 **导出 CSV** 得到 `compare.csv`，替换仓库里的同名文件；或点 **复制全部**，去 GitHub 文件编辑页全选粘贴
+
+改完有三种发布方式，按省事程度排：
+
+| 方式 | 操作 | 生效时间 |
+|---|---|---|
+| **↑ 发布上线**（推荐） | 点一次按钮，直接提交到 GitHub | 约 1 分钟 |
+| 导出 CSV | 下载 `compare.csv`，替换仓库里的同名文件 | 约 1 分钟 |
+| 复制全部 | 去 GitHub 文件编辑页全选粘贴 | 约 1 分钟 |
+
+**关于「发布上线」**：第一次点会要你填
+
+- 仓库 `owner/repo`（默认 `9llll/lighting-comp`）、分支（默认 `main`）、文件路径（默认 `public/data/compare.csv`）
+- GitHub Token：到 [Fine-grained token](https://github.com/settings/personal-access-tokens/new) 新建，**Repository access 只选这一个仓库**，权限只勾 **Contents: Read and write**，有效期选 90 天
+
+这三项存在本机浏览器（`localStorage`），不会上传；换电脑要重填。不想存就取消勾选「存在本机」。
+Token 到期或换仓库时，再点一次「发布上线」改掉即可。仓库是私有的前提下，Token 泄露也只影响这一个仓库，仍然建议定期轮换。
 
 > 录入页也支持「导入 CSV」——把别人发来的表拖进来就能接着改。
-> 它和看板是同一个站点，同样受 Access 保护；数据只在本机内存和浏览器缓存里，不会上传到任何地方。
+> 它和看板是同一个站点，同样受 Access 保护。
 
 ### 方式 B：直接编辑 CSV
 

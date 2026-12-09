@@ -6,6 +6,17 @@
 <title>数据录入 · 灯具竞品比价</title>
 <script>(function(){try{var t=localStorage.getItem("lc-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
 <style>
+  /* 与 3x3.top 同一个字体（Maple UI，子集版，仅本站使用） */
+  @font-face{
+    font-family:'Maple UI';
+    src:url('/fonts/maple-ui/regular.woff2') format('woff2');
+    font-weight:300 500;font-style:normal;font-display:swap;
+  }
+  @font-face{
+    font-family:'Maple UI';
+    src:url('/fonts/maple-ui/bold.woff2') format('woff2');
+    font-weight:600 900;font-style:normal;font-display:swap;
+  }
   /* 与看板同一套 token（对齐 nav.3x3.top） */
   :root{
     --bg:#f6f7fb; --surface:#fff; --surface-2:#f8fafc;
@@ -35,7 +46,7 @@
   html,body{margin:0}
   body{
     background:var(--bg);color:var(--text);
-    font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font:400 13px/1.55 'Maple UI','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',ui-sans-serif,system-ui,sans-serif;
     -webkit-font-smoothing:antialiased;
   }
   button,input,select{font:inherit;color:inherit}
@@ -94,7 +105,7 @@
   }
 
   /* ---------- 表格 ---------- */
-  .wrapx{overflow:auto;max-height:calc(100vh - var(--barh) - 30px);padding-bottom:80px}
+  .wrapx{overflow:auto;max-height:calc(100vh - var(--barh) - 30px);padding-bottom:130px}
   table{border-collapse:separate;border-spacing:0;background:var(--surface)}
   th,td{padding:0;text-align:left;vertical-align:middle}
   thead th{
@@ -126,9 +137,8 @@
   .cell.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
   .cell.price{color:var(--accent)}
 
-  /* 平台色点：贴在输入框左边缘 */
-  td.c-平台 .cell{border-left:3px solid var(--pc,var(--border-2));padding-left:7px}
-  td.c-平台 .cell.bad{border-left-color:var(--bad)}
+  /* 平台列：靠文字内容识别，不用竖色条 */
+  td.c-平台 .cell.bad{color:var(--bad)}
 
   /* 主图 URL + 缩略图 */
   .uc{position:relative;display:flex;align-items:center}
@@ -139,15 +149,23 @@
   }
   .uc .mini.on{display:block}
 
-  /* 序号列与操作列 */
+  /* 选择 / 序号列与操作列 */
   th.ix,td.ix{
-    position:sticky;left:0;z-index:11;width:46px;
+    position:sticky;left:0;z-index:11;width:62px;
     background:var(--surface-2);border-right:1px solid var(--border);
     text-align:center;font-size:11px;color:var(--text-3);
     font-variant-numeric:tabular-nums;
   }
   tbody td.ix{background:var(--surface-2)}
   thead th.ix{z-index:14}
+  .ixw{display:flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 4px}
+  .chk{
+    width:14px;height:14px;margin:0;flex:0 0 auto;cursor:pointer;
+    accent-color:var(--accent);
+  }
+  tbody tr.sel td{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+  tbody tr.sel td.ix{background:var(--accent-soft);color:var(--accent);font-weight:650}
+  tbody tr.sel:hover td{background:color-mix(in srgb,var(--accent) 11%,var(--surface))}
   th.op,td.op{
     position:sticky;right:0;z-index:11;width:70px;
     background:var(--surface-2);border-left:1px solid var(--border);
@@ -173,6 +191,101 @@
   .toast.on{opacity:1;transform:translate(-50%,0)}
 
   .empty{padding:40px 18px;text-align:center;color:var(--text-3);font-size:12.5px}
+
+  /* ---------- 批量操作浮条 ---------- */
+  .bulkbar{
+    position:fixed;left:50%;bottom:16px;z-index:60;
+    transform:translate(-50%,140%);
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+    padding:8px 10px 8px 13px;max-width:calc(100vw - 20px);
+    background:var(--surface);border:1px solid var(--border-2);border-radius:14px;
+    box-shadow:0 14px 40px #0f172a30,0 2px 6px #0f172a14;
+    transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .18s;
+    opacity:0;pointer-events:none;
+  }
+  .bulkbar.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+  .bulkbar .n{font-size:12.5px;white-space:nowrap;color:var(--text-2)}
+  .bulkbar .n b{color:var(--accent);font-size:13.5px;font-variant-numeric:tabular-nums}
+  .bulkbar .sep{width:1px;height:20px;background:var(--border-2);flex:0 0 auto}
+  .bulkbar select,.bulkbar input[type=text],.bulkbar input[type=date]{
+    height:30px;padding:0 7px;border:1px solid var(--border-2);border-radius:8px;
+    background:var(--surface-2);font-size:12.5px;color:var(--text);max-width:132px;
+  }
+  .bulkbar select:focus,.bulkbar input:focus{
+    outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  .bulkbar .btn{height:30px;padding:0 11px}
+  .btn.danger{
+    background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 30%,transparent);
+    color:var(--bad);font-weight:600;
+  }
+  .btn.danger:hover{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+  .btn[disabled]{opacity:.55;cursor:not-allowed}
+
+  /* ---------- 发布弹窗 ---------- */
+  .mask{
+    position:fixed;inset:0;z-index:80;display:none;
+    align-items:center;justify-content:center;padding:18px;
+    background:#0f172a6b;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  }
+  .mask.on{display:flex}
+  .dlg{
+    width:100%;max-width:470px;max-height:90vh;overflow:auto;
+    background:var(--surface);border:1px solid var(--border);border-radius:16px;
+    box-shadow:0 28px 70px #0f172a52;padding:20px;
+    animation:pop .18s ease-out;
+  }
+  @keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+  .dlg h3{margin:0 0 5px;font-size:15px;font-weight:750;letter-spacing:-.2px}
+  .dlg .hint{margin:0 0 14px;font-size:11.5px;line-height:1.65;color:var(--text-3)}
+  .dlg .hint a{color:var(--accent)}
+  .fld{display:block;margin-bottom:10px}
+  .fld>span{display:block;margin-bottom:4px;font-size:11px;font-weight:650;color:var(--text-2)}
+  .fld input{
+    width:100%;height:34px;padding:0 10px;border:1px solid var(--border-2);border-radius:9px;
+    background:var(--surface-2);font-size:12.5px;color:var(--text);
+  }
+  .fld input:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-soft)}
+  .fld.row2{display:flex;gap:10px}
+  .fld.row2>label{flex:1;min-width:0}
+  .fld.row2 em{display:block;font-style:normal;font-size:11px;font-weight:650;color:var(--text-2);margin-bottom:4px}
+  .dlg .foot{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .dlg .foot .grow{flex:1}
+  .dlg .msg{font-size:11.5px;line-height:1.6;margin-top:10px;padding:8px 10px;border-radius:8px;display:none}
+  .dlg .msg.on{display:block}
+  .dlg .msg.err{background:var(--bad-soft);color:var(--bad)}
+  .dlg .msg.ok{background:#16a34a14;color:var(--ok)}
+  .dlg .msg.ing{background:var(--accent-soft);color:var(--accent)}
+  .remember{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-2);margin:2px 0 0}
+
+  /* 暗色下选中行再亮一点 */
+  [data-theme=dark] tbody tr.sel td{background:color-mix(in srgb,var(--accent) 13%,var(--surface))}
+  [data-theme=dark] tbody tr.sel:hover td{background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
+  [data-theme=dark] tbody tr.sel td.ix{background:color-mix(in srgb,var(--accent) 22%,var(--surface))}
+
+  /* ---------- 窄屏 ---------- */
+  @media (max-width:640px){
+    .bar-in{padding:0 12px;gap:8px 6px;padding-top:8px;padding-bottom:8px}
+    .ttl{width:100%}
+    .acts{width:100%;margin-left:0;gap:6px}
+    .btn{height:30px;padding:0 9px;font-size:12px}
+    .tips{padding:6px 12px;gap:10px;font-size:11px}
+    .tips span:nth-child(n+3){display:none}
+    .banner{padding:7px 12px}
+    /* 浮条改成贴底全宽，两排按钮 */
+    .bulkbar{
+      left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));
+      max-width:none;transform:translateY(140%);
+      justify-content:center;padding:9px;gap:6px;border-radius:12px;
+    }
+    .bulkbar.on{transform:translateY(0)}
+    .bulkbar .n{width:100%;text-align:center;font-size:12px}
+    .bulkbar .sep{display:none}
+    .bulkbar select,.bulkbar input[type=text],.bulkbar input[type=date]{
+      flex:1 1 88px;max-width:none;min-width:0;
+    }
+    .bulkbar .btn{flex:1 1 auto;justify-content:center}
+  }
 </style>
 </head>
 <body>
@@ -184,7 +297,8 @@
       <span class="sub" id="stat">加载中…</span>
     </div>
     <div class="acts">
-      <button class="btn primary" id="add">＋ 新增一行</button>
+      <button class="btn primary" id="pub">↑ 发布上线</button>
+      <button class="btn" id="add">＋ 新增一行</button>
       <label class="btn" for="file">导入 CSV</label>
       <input type="file" id="file" accept=".csv,text/csv" hidden>
       <button class="btn" id="chk">检测图片</button>
@@ -200,6 +314,7 @@
   <span><kbd>Tab</kbd> 下一个单元格</span>
   <span><kbd>Enter</kbd> 同一列下一行</span>
   <span>从 Excel 复制一行（Tab 分隔）直接粘贴，自动向右填满</span>
+  <span>勾选最左侧方框可批量改字段 / 批量删除</span>
   <span>必填列标 <span style="color:#C0392B">*</span>，红框表示待修</span>
   <span>改动会自动存在本机浏览器，刷新不丢</span>
 </div>
@@ -213,6 +328,45 @@
 </main>
 
 <div class="toast" id="toast"></div>
+
+<!-- 批量操作浮条 -->
+<div class="bulkbar" id="bulk">
+  <span class="n">已选 <b id="bN">0</b> 行</span>
+  <span class="sep"></span>
+  <select id="bField" title="要改的字段"></select>
+  <span id="bValWrap"></span>
+  <button class="btn" id="bApply">批量填入</button>
+  <span class="sep"></span>
+  <button class="btn" id="bDup" title="选中行各复制一份到下方">复制选中</button>
+  <button class="btn danger" id="bDel">删除选中</button>
+  <span class="sep"></span>
+  <button class="btn ghost" id="bNone">取消选择</button>
+</div>
+
+<!-- 发布弹窗 -->
+<div class="mask" id="pubMask">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pubTtl">
+    <h3 id="pubTtl">发布到线上</h3>
+    <p class="hint">
+      把当前表格提交到 GitHub 仓库，Cloudflare Pages 检测到提交后会自动重新构建，约 1 分钟生效。
+      需要一个 <b>Fine-grained token</b>：只选这一个仓库，权限只要 <b>Contents: Read and write</b>。
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去创建 →</a>
+    </p>
+    <div class="fld row2">
+      <label><em>仓库（owner/repo）</em><input id="ghRepo" placeholder="9llll/lighting-comp" autocomplete="off" spellcheck="false"></label>
+      <label><em>分支</em><input id="ghBranch" placeholder="main" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <label class="fld"><span>文件路径</span><input id="ghPath" placeholder="public/data/compare.csv" autocomplete="off" spellcheck="false"></label>
+    <label class="fld"><span>GitHub Token</span><input id="ghToken" type="password" placeholder="github_pat_… 或 ghp_…" autocomplete="off" spellcheck="false"></label>
+    <label class="remember"><input type="checkbox" class="chk" id="ghSave" checked> 把仓库与 Token 存在本机浏览器（下次不用再填）</label>
+    <div class="msg" id="pubMsg"></div>
+    <div class="foot">
+      <span class="grow"></span>
+      <button class="btn ghost" id="pubCancel">取消</button>
+      <button class="btn primary" id="pubGo">提交并发布</button>
+    </div>
+  </div>
+</div>
 
 <datalist id="dl-平台"></datalist>
 <datalist id="dl-品类"></datalist>
@@ -273,6 +427,7 @@
   var rows = [];
   var header = [];
   var dirty = false;
+  var sel = new Set();
   var saveTimer = null;
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -332,7 +487,7 @@
 
   /* ---------------- 渲染 ---------------- */
   function buildHead() {
-    var h = '<tr><th class="ix">#</th>';
+    var h = '<tr><th class="ix"><div class="ixw"><input type="checkbox" class="chk" id="ckAll" title="全选 / 取消全选"></div></th>';
     COLS.forEach(function (c) {
       h += '<th style="min-width:' + c.w + 'px">' + c.k +
         (c.req ? '<span class="req">*</span>' : '') +
@@ -371,15 +526,19 @@
   function render() {
     if (!rows.length) {
       tb.innerHTML = '';
+      sel.clear();
       $('#empty').hidden = false;
       updateStat();
+      syncSel();
       return;
     }
     $('#empty').hidden = true;
     var buf = '';
     rows.forEach(function (r, i) {
       buf += '<tr data-r="' + i + '"' + (rowBad(r) ? ' class="badrow"' : '') + '>' +
-        '<td class="ix">' + (i + 1) + '</td>';
+        '<td class="ix"><div class="ixw">' +
+        '<input type="checkbox" class="chk rowck" data-r="' + i + '"' + (sel.has(i) ? ' checked' : '') + '>' +
+        '<span>' + (i + 1) + '</span></div></td>';
       COLS.forEach(function (c) { buf += cellHTML(c, r, i); });
       buf += '<td class="op">' +
         '<button class="opb" data-act="dup" data-r="' + i + '" title="复制这一行">⧉</button>' +
@@ -389,6 +548,97 @@
     tb.innerHTML = buf;
     paint();
     updateStat();
+    syncSel();
+  }
+
+  /* ---------------- 勾选 / 批量 ---------------- */
+  function syncSel() {
+    /* 行数变少后丢掉越界索引 */
+    sel.forEach(function (i) { if (i >= rows.length) sel.delete(i); });
+
+    Array.prototype.forEach.call(tb.querySelectorAll('tr'), function (tr) {
+      var on = sel.has(+tr.dataset.r);
+      tr.classList.toggle('sel', on);
+      var ck = tr.querySelector('.rowck');
+      if (ck && ck.checked !== on) ck.checked = on;
+    });
+
+    var n = sel.size, all = $('#ckAll');
+    if (all) {
+      all.checked = n > 0 && n === rows.length;
+      all.indeterminate = n > 0 && n < rows.length;
+    }
+    var bar = $('#bulk');
+    bar.classList.toggle('on', n > 0);
+    $('#bN').textContent = n;
+    $('#bApply').disabled = n === 0;
+  }
+
+  /* 批量可改字段：有下拉的用下拉，其余用文本 / 日期输入 */
+  var BULK_FIELDS = ['平台', '店铺类型', '品类', '头数', '含光源', '包邮', '采集日期', '款型', '发货地', '材质'];
+
+  function buildBulk() {
+    $('#bField').innerHTML = BULK_FIELDS.map(function (k) {
+      return '<option value="' + esc(k) + '">' + esc(k) + '</option>';
+    }).join('');
+    $('#bField').addEventListener('change', renderBulkVal);
+    renderBulkVal();
+
+    $('#bApply').addEventListener('click', applyBulk);
+    $('#bDel').addEventListener('click', bulkDelete);
+    $('#bDup').addEventListener('click', bulkDup);
+    $('#bNone').addEventListener('click', function () { sel.clear(); render(); });
+  }
+
+  function renderBulkVal() {
+    var k = $('#bField').value;
+    var cols = COLS.filter(function (c) { return c.k === k; })[0] || {};
+    var w = $('#bValWrap');
+    if (cols.date) {
+      w.innerHTML = '<input type="date" id="bVal" value="' + today() + '">';
+    } else if (cols.list && LIST_SRC[cols.list]) {
+      w.innerHTML = '<select id="bVal">' + LIST_SRC[cols.list].map(function (v) {
+        return '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+      }).join('') + '</select>';
+    } else {
+      w.innerHTML = '<input type="text" id="bVal" placeholder="填入内容">';
+    }
+  }
+
+  function applyBulk() {
+    var k = $('#bField').value;
+    var v = $('#bVal') ? $('#bVal').value : '';
+    if (!sel.size) return;
+    if (v === '' && !confirm('要把「' + k + '」清空吗？')) return;
+    var n = sel.size;
+    sel.forEach(function (i) { if (rows[i]) rows[i][k] = v; });
+    render(); markDirty();
+    toast('已把 ' + n + ' 行的「' + k + '」改为「' + v + '」');
+  }
+
+  function bulkDelete() {
+    var n = sel.size;
+    if (!n) return;
+    if (!confirm('删除选中的 ' + n + ' 行？此操作不可撤销。')) return;
+    var idx = Array.from(sel).sort(function (a, b) { return b - a; });
+    idx.forEach(function (i) { rows.splice(i, 1); });
+    sel.clear();
+    render(); markDirty();
+    toast('已删除 ' + n + ' 行');
+  }
+
+  function bulkDup() {
+    var n = sel.size;
+    if (!n) return;
+    var idx = Array.from(sel).sort(function (a, b) { return b - a; });
+    idx.forEach(function (i) {
+      var copy = {};
+      COLS.forEach(function (c) { copy[c.k] = rows[i][c.k]; });
+      rows.splice(i + 1, 0, copy);
+    });
+    sel.clear();
+    render(); markDirty();
+    toast('已复制 ' + n + ' 行到各自下方');
   }
 
   /* 给单元格上色与图片缩略 */
@@ -520,21 +770,38 @@
   });
 
   tb.addEventListener('click', function (e) {
+    var ck = e.target.closest('.rowck');
+    if (ck) {
+      var ri = +ck.dataset.r;
+      if (ck.checked) sel.add(ri); else sel.delete(ri);
+      syncSel();
+      return;
+    }
     var b = e.target.closest('.opb');
     if (!b) return;
     var i = +b.dataset.r;
     if (b.dataset.act === 'del') {
       if (!confirm('删除第 ' + (i + 1) + ' 行「' + (rows[i]['店铺'] || '空行') + '」？')) return;
       rows.splice(i, 1);
+      sel.clear();
       render(); markDirty();
       toast('已删除');
     } else {
       var copy = {};
       COLS.forEach(function (c) { copy[c.k] = rows[i][c.k]; });
       rows.splice(i + 1, 0, copy);
+      sel.clear();
       render(); markDirty();
       toast('已复制到下一行');
     }
+  });
+
+  /* 表头全选 */
+  th.addEventListener('change', function (e) {
+    if (e.target.id !== 'ckAll') return;
+    sel.clear();
+    if (e.target.checked) rows.forEach(function (r, i) { sel.add(i); });
+    render();
   });
 
   $('#add').addEventListener('click', function () {
@@ -567,6 +834,7 @@
         return o;
       });
       header = head;
+      sel.clear();
       render(); markDirty();
       toast('已导入 ' + rows.length + ' 行');
     };
@@ -604,6 +872,157 @@
       catch (e) { toast('复制失败，请改用「导出 CSV」'); }
       ta.remove();
     }
+  });
+
+  /* ---------------- 一键发布（GitHub Contents API） ---------------- */
+  var GH_KEY = 'lc-gh-publish-v1';
+  var PUB_DEF = { repo: '9llll/lighting-comp', branch: 'main', path: 'public/data/compare.csv' };
+
+  function ghCfg() {
+    var o = {};
+    try { o = JSON.parse(localStorage.getItem(GH_KEY) || '{}') || {}; } catch (e) { o = {}; }
+    return {
+      repo: o.repo || PUB_DEF.repo,
+      branch: o.branch || PUB_DEF.branch,
+      path: o.path || PUB_DEF.path,
+      token: o.token || ''
+    };
+  }
+
+  function pubMsg(kind, html) {
+    var m = $('#pubMsg');
+    m.className = 'msg on ' + kind;
+    m.innerHTML = html;
+  }
+
+  function openPub() {
+    var c = ghCfg();
+    $('#ghRepo').value = c.repo;
+    $('#ghBranch').value = c.branch;
+    $('#ghPath').value = c.path;
+    $('#ghToken').value = c.token;
+    $('#ghSave').checked = true;
+    $('#pubMsg').className = 'msg';
+    $('#pubGo').disabled = false;
+    $('#pubGo').textContent = '提交并发布';
+    $('#pubMask').classList.add('on');
+    setTimeout(function () {
+      ($('#ghToken').value ? $('#pubGo') : $('#ghToken')).focus();
+    }, 60);
+  }
+
+  function closePub() { $('#pubMask').classList.remove('on'); }
+
+  /* UTF-8 → base64（GitHub 要求） */
+  function b64utf8(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '', CH = 0x8000, i;
+    for (i = 0; i < bytes.length; i += CH) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    }
+    return btoa(bin);
+  }
+
+  function pubBanner(sha, url) {
+    var b = $('#banner');
+    b.hidden = false;
+    b.innerHTML = '已发布到仓库 <b>' + esc(sha) + '</b>，Cloudflare Pages 正在重新构建，约 1 分钟生效。' +
+      (url ? '<a class="link" href="' + esc(url) + '" target="_blank" rel="noopener">查看提交</a>' : '');
+  }
+
+  async function doPublish() {
+    var repo = $('#ghRepo').value.trim()
+      .replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+    var branch = $('#ghBranch').value.trim() || 'main';
+    var path = $('#ghPath').value.trim().replace(/^\/+/, '') || PUB_DEF.path;
+    var token = $('#ghToken').value.trim();
+
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { pubMsg('err', '仓库写成 owner/repo，例如 9llll/lighting-comp'); return; }
+    if (!token) { pubMsg('err', '请填 GitHub Token'); return; }
+
+    if ($('#ghSave').checked) {
+      try {
+        localStorage.setItem(GH_KEY, JSON.stringify({ repo: repo, branch: branch, path: path, token: token }));
+      } catch (e) { /* 存不下就算了 */ }
+    }
+
+    var badN = 0;
+    rows.forEach(function (r) { if (rowBad(r)) badN++; });
+    if (badN && !confirm('还有 ' + badN + ' 行必填项没填完（红框），仍然发布吗？')) return;
+    if (!rows.length && !confirm('表格是空的，确认要发布空数据吗？')) return;
+
+    var go = $('#pubGo');
+    go.disabled = true;
+    go.textContent = '提交中…';
+    pubMsg('ing', '正在读取仓库里的现有文件…');
+
+    var api = 'https://api.github.com/repos/' + repo + '/contents/' +
+      path.split('/').map(encodeURIComponent).join('/');
+    var H = {
+      'Authorization': 'Bearer ' + token,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+
+    try {
+      var g = await fetch(api + '?ref=' + encodeURIComponent(branch), { headers: H, cache: 'no-store' });
+      if (g.status === 401) throw new Error('Token 无效或已过期（401），重新生成一个再填进来');
+      if (g.status === 403) throw new Error('Token 没有这个仓库的写权限（403）');
+      if (g.status === 404) throw new Error('找不到仓库 / 分支 / 文件路径（404），检查 repo、分支、路径三项');
+      if (!g.ok) throw new Error('读取文件失败 HTTP ' + g.status);
+      var sha = (await g.json()).sha;
+
+      pubMsg('ing', '正在提交 ' + rows.length + ' 行数据…');
+      var csv = toCSV(rows, COLS.map(function (c) { return c.k; }));
+      var body = {
+        message: '更新对比数据 · ' + rows.length + ' 行 · ' + today(),
+        content: b64utf8(csv),
+        branch: branch
+      };
+      if (sha) body.sha = sha;
+
+      var p = await fetch(api, {
+        method: 'PUT',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, H),
+        body: JSON.stringify(body)
+      });
+
+      if (p.status === 409) throw new Error('文件刚被别人改过（409），刷新页面后重试');
+      if (p.status === 422) throw new Error('内容和线上完全一样，没有需要提交的改动');
+      if (p.status === 401 || p.status === 403) throw new Error('没有提交权限（' + p.status + '），检查 Token 的 Contents 写权限');
+      if (!p.ok) {
+        var je = null;
+        try { je = await p.json(); } catch (e) { je = null; }
+        throw new Error('提交失败 ' + p.status + (je && je.message ? '：' + je.message : ''));
+      }
+
+      var res = await p.json();
+      var shortSha = ((res.commit && res.commit.sha) || '').slice(0, 7);
+      var url = res.commit && res.commit.html_url;
+
+      localStorage.removeItem(DRAFT_KEY);
+      dirty = false;
+      pubBanner(shortSha, url);
+      pubMsg('ok', '已提交 <b>' + esc(shortSha) + '</b>，Cloudflare Pages 会自动重新构建，约 1 分钟生效。' +
+        (url ? '<br><a href="' + esc(url) + '" target="_blank" rel="noopener">查看这次提交 →</a>' : ''));
+      go.textContent = '再发布一次';
+      go.disabled = false;
+      toast('已发布，约 1 分钟后线上更新');
+    } catch (e) {
+      pubMsg('err', esc(e && e.message ? e.message : String(e)));
+      go.disabled = false;
+      go.textContent = '重试';
+    }
+  }
+
+  $('#pub').addEventListener('click', openPub);
+  $('#pubCancel').addEventListener('click', closePub);
+  $('#pubGo').addEventListener('click', doPublish);
+  $('#pubMask').addEventListener('click', function (e) {
+    if (e.target.id === 'pubMask') closePub();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePub();
   });
 
   /* 检测主图是否真能打开（本地相对路径 + 外链都试） */
@@ -698,6 +1117,7 @@
   window.addEventListener('resize', syncBar);
 
   buildLists();
+  buildBulk();
   buildHead();
 
   fetch(CSV_PATH, { cache: 'no-store' })

@@ -236,18 +236,31 @@
       }).join('');
     }
 
+    var DOT_LIMIT = 10;
+
     box.innerHTML = buckets.map(function (b, i) {
-      var segs = order.filter(function (p) { return b.by[p]; }).map(function (p) {
-        var st = platInfo(p);
-        return '<i class="' + (st.hollow ? 'hollow' : '') + '" style="flex:' + b.by[p] +
-          ';--c:' + st.color + '"></i>';
-      }).join('');
+      var peak = b.n === maxN && b.n > 0;
       var label = '¥' + (Math.round((min + span / N * i) / 10) * 10);
+
+      /* 平台构成画成小圆点：一家一个点，多了收成 +n */
+      var dots = '', shown = 0;
+      order.forEach(function (p) {
+        var k = b.by[p] || 0, st = platInfo(p);
+        for (var j = 0; j < k; j++) {
+          if (shown >= DOT_LIMIT) return;
+          dots += '<i class="pd' + (st.hollow ? ' hollow' : '') + '" style="--c:' + st.color + '"></i>';
+          shown++;
+        }
+      });
+      if (b.n > shown) dots += '<i class="pd more">+' + (b.n - shown) + '</i>';
+
       var detail = order.filter(function (p) { return b.by[p]; })
         .map(function (p) { return p + ' ' + b.by[p]; }).join(' · ');
-      return '<div class="bucket" title="' + esc(label) + ' 起：' + b.n + ' 家' +
+
+      return '<div class="bucket' + (peak ? ' peak' : '') + '" title="' + esc(label) + ' 起：' + b.n + ' 家' +
         (detail ? '（' + esc(detail) + '）' : '') + '">' +
-        '<div class="plot"><div class="stack" style="height:' + Math.max(3, b.n / maxN * 100) + '%">' + segs + '</div></div>' +
+        '<div class="plot"><div class="bar" style="height:' + Math.max(4, b.n / maxN * 100) + '%"></div></div>' +
+        '<div class="dots">' + dots + '</div>' +
         '<span class="bl">' + label + '</span></div>';
     }).join('');
 
@@ -319,15 +332,14 @@
 
       return '<a class="row' + stCls + '" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer"'
         + ' style="' + pcVars(s) + '" title="' + esc(r.title || r.shop) + '">'
-        +   '<span class="pbar"></span>'
         +   '<span class="thumb">'
         +     '<span class="im"><img src="' + esc(imgSrc(r.img)) + '" alt="" loading="lazy" onload="__imgOk(this)" onerror="__imgFail(this)"></span>'
         +     '<span class="ph" aria-hidden="true">' + esc(initial) + '</span>'
         +     '<span class="prev" aria-hidden="true"><img src="' + esc(imgSrc(r.img)) + '" alt="" onload="__imgOk(this)" onerror="__imgFail(this)"></span>'
         +   '</span>'
         +   '<span class="info">'
-        +     '<span class="l1"><b class="shop">' + esc(r.shop) + '</b>'
-        +       '<span class="badge' + (s.hollow ? ' hollow' : '') + '" style="' + pcVars(s) + '">' + esc(r.platform) + '</span></span>'
+        +     '<span class="l1"><span class="badge' + (s.hollow ? ' hollow' : '') + '" style="' + pcVars(s) + '">' + esc(r.platform) + '</span>'
+        +       '<b class="shop">' + esc(r.shop) + '</b></span>'
         +     '<span class="l2">' + parts.join('<span class="sep">·</span>') + '</span>'
         +   '</span>'
         +   '<span class="price">'
