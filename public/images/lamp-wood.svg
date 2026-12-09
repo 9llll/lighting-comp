@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="胡桃木黄铜吊灯">
+  <rect width="200" height="200" fill="#F4EEE4"/>
+  <path d="M100 4v38" stroke="#B08A57" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="100" cy="46" r="4" fill="#B08A57"/>
+  <ellipse cx="100" cy="118" rx="46" ry="13" fill="#FFD9A0" opacity="0.45"/>
+  <path d="M52 92a48 38 0 0 1 96 0z" fill="#8B5E3C"/>
+  <path d="M60 92a40 31 0 0 1 80 0z" fill="#A9764C"/>
+  <path d="M62 84c8-6 18-9 26-9M112 76c8 1 16 4 24 9" stroke="#C68F5E" stroke-width="1.6" fill="none" opacity="0.55"/>
+  <rect x="50" y="90" width="100" height="5" rx="2.5" fill="#C9A45C"/>
+  <rect x="92" y="18" width="16" height="6" rx="3" fill="#C9A45C"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="单头黄铜玻璃飞碟吊灯">
+  <rect width="200" height="200" fill="#F4EEE4"/>
+  <path d="M100 4v52" stroke="#B08A57" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="100" cy="60" r="4.5" fill="#B08A57"/>
+  <ellipse cx="100" cy="104" rx="58" ry="16" fill="#FFD9A0" opacity="0.5"/>
+  <path d="M44 88a56 26 0 0 1 112 0z" fill="#C9A45C"/>
+  <path d="M54 88a46 21 0 0 1 92 0z" fill="#EFDCB4"/>
+  <path d="M44 88h112" stroke="#B08A57" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="100" cy="96" rx="40" ry="8" fill="#FFE7BE" opacity="0.7"/>
+</svg>

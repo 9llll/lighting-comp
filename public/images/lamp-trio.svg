@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="三头黄铜玻璃吊灯">
+  <rect width="200" height="200" fill="#F4EEE4"/>
+  <g stroke="#B08A57" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M100 4v34"/>
+    <path d="M44 38h112"/>
+    <path d="M64 38v26"/>
+    <path d="M100 38v38"/>
+    <path d="M136 38v26"/>
+  </g>
+  <g fill="#FFD9A0" opacity="0.45">
+    <ellipse cx="64" cy="80" rx="21" ry="10"/>
+    <ellipse cx="100" cy="92" rx="21" ry="10"/>
+    <ellipse cx="136" cy="80" rx="21" ry="10"/>
+  </g>
+  <g fill="#C9A45C">
+    <path d="M48 64a16 16 0 0 1 32 0z"/>
+    <path d="M84 76a16 16 0 0 1 32 0z"/>
+    <path d="M120 64a16 16 0 0 1 32 0z"/>
+  </g>
+  <g fill="#EFDCB4">
+    <path d="M52 64a12 12 0 0 1 24 0z"/>
+    <path d="M88 76a12 12 0 0 1 24 0z"/>
+    <path d="M124 64a12 12 0 0 1 24 0z"/>
+  </g>
+  <g fill="#C9A45C" opacity="0.7">
+    <circle cx="64" cy="43" r="3"/>
+    <circle cx="100" cy="43" r="3"/>
+    <circle cx="136" cy="43" r="3"/>
+  </g>
+</svg>

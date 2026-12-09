@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灯具竞品比价</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238B5E3C'/%3E%3Cpath d='M16 6v6M9 20a7 7 0 0 1 14 0z' stroke='%23FAF8F5' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <h1 id="title">灯具竞品比价</h1>
+      <p class="meta" id="meta">正在读取数据…</p>
+    </div>
+    <div class="tools">
+      <label class="search" aria-label="搜索">
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <input id="q" type="search" placeholder="搜店铺 / 材质 / 备注" autocomplete="off">
+      </label>
+      <div class="seg" id="viewseg" role="tablist" aria-label="视图切换">
+        <button class="on" data-view="list" role="tab" aria-selected="true">榜单</button>
+        <button data-view="matrix" role="tab" aria-selected="false">矩阵</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="cats wrap" id="cats" aria-label="品类切换"></nav>
+
+<section class="wrap">
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<section class="wrap">
+  <div class="card distcard">
+    <div class="disthead">
+      <span class="lbl">价格分布</span>
+      <span class="legend" id="distlegend"></span>
+      <span class="hint" id="disthint"></span>
+    </div>
+    <div class="dist" id="dist"></div>
+  </div>
+</section>
+
+<section class="wrap filters" id="filters"></section>
+
+<main class="wrap">
+  <div id="listview" class="list" aria-live="polite"></div>
+  <div id="matrixview" class="matrix-wrap" hidden></div>
+  <p id="empty" class="empty" hidden>没有匹配的商品，换个筛选条件试试</p>
+</main>
+
+<footer class="wrap foot">
+  <span id="footmeta"></span>
+  <span class="tip">点任意一行跳转原商品页 · 悬停缩略图可放大</span>
+</footer>
+
+<noscript><p class="wrap empty">此页面需要启用 JavaScript 才能显示数据。</p></noscript>
+
+<script src="app.js"></script>
+</body>
+</html>

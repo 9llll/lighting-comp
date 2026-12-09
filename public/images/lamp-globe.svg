@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="奶白玻璃球泡吊灯">
+  <rect width="200" height="200" fill="#F4EEE4"/>
+  <path d="M100 4v40" stroke="#B08A57" stroke-width="2" stroke-linecap="round"/>
+  <rect x="90" y="44" width="20" height="12" rx="4" fill="#C9A45C"/>
+  <circle cx="100" cy="106" r="46" fill="#FFD9A0" opacity="0.4"/>
+  <circle cx="100" cy="104" r="38" fill="#FBF3E4" stroke="#DCC9A6" stroke-width="2"/>
+  <ellipse cx="86" cy="92" rx="13" ry="17" fill="#FFFFFF" opacity="0.75"/>
+  <ellipse cx="100" cy="140" rx="30" ry="6" fill="#C9A45C" opacity="0.15"/>
+</svg>
