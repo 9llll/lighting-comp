@@ -29,7 +29,7 @@
 
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-html,body{max-width:100%;overflow-x:hidden}
+html,body{max-width:100%}  /* 不要加 overflow-x:hidden，会导致 position:sticky 失效 */
 body{
   margin:0;
   background:var(--bg);
@@ -39,7 +39,7 @@ body{
 }
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.01em}
+h1{margin:0;font-size:15.5px;font-weight:600;letter-spacing:.01em}
 .wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 24px}
 
 /* ============ topbar ============ */
@@ -52,10 +52,10 @@ h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.01em}
 }
 .topbar-in{
   display:flex;align-items:center;justify-content:space-between;gap:20px;
-  min-height:64px;
+  min-height:56px;
 }
 .brand{min-width:0}
-.brand .meta{margin:2px 0 0;font-size:11.5px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.brand .meta{margin:1px 0 0;font-size:11px;color:var(--text-3);font-variant-numeric:tabular-nums}
 .tools{display:flex;align-items:center;gap:10px;flex-shrink:0;min-width:0}
 
 .search{
@@ -83,13 +83,13 @@ h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.01em}
 /* ============ 品类 ============ */
 .cats{
   display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
-  padding-top:18px;padding-bottom:4px;
+  padding-top:10px;padding-bottom:2px;
 }
 .cats::-webkit-scrollbar{display:none}
 .cat{
-  flex-shrink:0;padding:7px 15px;border-radius:999px;
+  flex-shrink:0;padding:5px 13px;border-radius:999px;
   border:1px solid var(--border-2);background:var(--surface);
-  font-size:13px;color:var(--text-2);
+  font-size:12.5px;color:var(--text-2);
   transition:background .15s,color .15s,border-color .15s;
 }
 .cat:hover{border-color:var(--accent);color:var(--accent)}
@@ -98,24 +98,27 @@ h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.01em}
 
 /* ============ KPI ============ */
 .kpis{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
-  margin-top:14px;
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 0;
+  margin-top:8px;
 }
-.kpi{
-  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-  padding:13px 16px 14px;box-shadow:var(--shadow);
+.kpi{display:flex;align-items:baseline;gap:6px;padding:0 14px;position:relative}
+.kpi:first-child{padding-left:0}
+.kpi::before{
+  content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:1px;height:12px;background:var(--border-2);
 }
-.kpi .k{display:block;font-size:11px;color:var(--text-3);letter-spacing:.04em}
+.kpi:first-child::before{display:none}
+.kpi .k{font-size:11px;color:var(--text-3);letter-spacing:.03em;white-space:nowrap}
 .kpi .v{
-  display:block;margin-top:3px;font-size:22px;font-weight:700;line-height:1.2;
+  font-size:16px;font-weight:700;line-height:1.2;
   font-variant-numeric:tabular-nums;letter-spacing:-.01em;
 }
-.kpi .v small{font-size:12px;font-weight:500;color:var(--text-3);margin-left:2px}
+.kpi .v small{font-size:11px;font-weight:500;color:var(--text-3);margin-left:2px}
 .kpi.hl .v{color:var(--accent)}
 
 /* ============ 分布 ============ */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
-.distcard{margin-top:10px;padding:14px 16px 10px}
+.distcard{margin-top:8px;padding:10px 14px 6px}
 .disthead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .disthead .lbl{font-size:11px;color:var(--text-3);letter-spacing:.04em;flex-shrink:0}
 .disthead .hint{font-size:11.5px;color:var(--text-3);margin-left:auto;flex-shrink:0}
@@ -128,7 +131,7 @@ h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.01em}
 .lgdot.hollow{background:rgba(226,46,36,.38);box-shadow:inset 0 0 0 2px var(--c)}
 .dist{
   display:flex;align-items:flex-end;gap:6px;
-  height:104px;margin-top:10px;
+  height:66px;margin-top:6px;
 }
 .bucket{flex:1;display:flex;flex-direction:column;height:100%;min-width:0}
 .plot{flex:1;display:flex;align-items:flex-end;min-height:0}
@@ -145,7 +148,7 @@ h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.01em}
   background:rgba(226,46,36,.38);box-shadow:inset 0 0 0 2px var(--c);
 }
 .bucket .bl{
-  display:block;margin-top:6px;font-size:10px;color:var(--text-3);text-align:center;
+  display:block;margin-top:4px;font-size:9.5px;color:var(--text-3);text-align:center;
   font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 .bucket:hover .stack{filter:brightness(1.08)}
@@ -153,7 +156,10 @@ h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.01em}
 /* ============ 筛选 ============ */
 .filters{
   display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
-  padding-top:16px;padding-bottom:10px;
+  padding-top:12px;padding-bottom:8px;
+  position:sticky;top:var(--top-h,56px);z-index:40;
+  background:var(--bg);
+  box-shadow:0 1px 0 var(--border);
 }
 .chips{display:flex;gap:7px;flex-wrap:wrap}
 .chip{
@@ -188,14 +194,23 @@ h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.01em}
 .sorts button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(60,44,28,.09)}
 
 /* ============ 榜单 ============ */
-.list{display:flex;flex-direction:column;border-top:1px solid var(--border)}
+.list{display:flex;flex-direction:column}
+.listhead{
+  position:sticky;top:var(--head-top,116px);z-index:35;
+  display:grid;grid-template-columns:3px 56px minmax(0,1fr) 146px;
+  align-items:center;gap:16px;padding:5px 38px 5px 0;
+  background:var(--bg);border-bottom:1px solid var(--border);
+  font-size:10.5px;color:var(--text-3);letter-spacing:.04em;
+}
+.listhead .r{text-align:right}
+.listhead[hidden]{display:none}
 .row{
   position:relative;
   display:grid;
   grid-template-columns:3px 64px minmax(0,1fr) 146px;
   align-items:center;gap:16px;
-  padding:10px 38px 10px 0;
-  min-height:84px;
+  padding:6px 38px 6px 0;
+  min-height:68px;
   border-bottom:1px solid var(--border);
   transition:background .13s;
 }
@@ -212,7 +227,7 @@ h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.01em}
   background:var(--pc,var(--pf-other));opacity:.9;
 }
 
-.thumb{position:relative;width:64px;height:64px;flex-shrink:0}
+.thumb{position:relative;width:56px;height:56px;flex-shrink:0}
 .thumb .im{
   display:block;width:100%;height:100%;border-radius:10px;overflow:hidden;
   border:1px solid var(--border);background:#F5F0E7;
@@ -336,12 +351,22 @@ table.mx tr:last-child th,table.mx tr:last-child td{border-bottom:0}
   .tools{width:100%}
   .search{flex:1}
   .search input{width:100%}
-  .kpis{grid-template-columns:repeat(2,1fr)}
-  .row{grid-template-columns:3px 56px minmax(0,1fr) auto;gap:12px;padding-right:26px}
+  /* 移动端：顶栏滚走，只让筛选条吸顶；列头在小屏意义不大，隐藏省空间 */
+  .topbar{position:static}
+  .filters{top:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 0}
+  .filters::-webkit-scrollbar{display:none}
+  .filters .chips{flex-wrap:nowrap;flex-shrink:0}
+  .filters .sorts{flex-shrink:0;margin-left:10px}
+  .listhead{display:none}
+  .kpis{gap:0}
+  .kpi{padding:0 10px}
+  .kpi .v{font-size:14px}
+  .row{grid-template-columns:3px 56px minmax(0,1fr) auto;gap:12px;padding-right:26px;min-height:70px}
+  .listhead{grid-template-columns:3px 56px minmax(0,1fr) auto;gap:12px;padding-right:26px}
   .thumb{width:56px;height:56px}
   .thumb .prev{display:none}
   .price .now{font-size:18px}
-  .filters{padding-top:12px}
+  .filters{padding-top:10px}
 }
 @media (max-width:520px){
   h1{font-size:15px}

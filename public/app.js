@@ -400,12 +400,25 @@
     if (STATE.view === 'list') {
       $('#listview').hidden = false;
       $('#matrixview').hidden = true;
+      $('#listhead').hidden = false;
       renderList(visible);
     } else {
       $('#listview').hidden = true;
       $('#matrixview').hidden = false;
+      $('#listhead').hidden = true;
       renderMatrix(visible);
     }
+    syncSticky();
+  }
+
+  /* 吸顶偏移：顶栏高 + 筛选条高，供筛选条与列头分别定位 */
+  function syncSticky() {
+    var bar = document.querySelector('.topbar');
+    var fl = $('#filters');
+    var h = bar ? bar.offsetHeight : 56;
+    var fh = fl ? fl.offsetHeight : 0;
+    document.documentElement.style.setProperty('--top-h', h + 'px');
+    document.documentElement.style.setProperty('--head-top', (h + fh) + 'px');
   }
 
   /* ============ 事件 ============ */
@@ -469,6 +482,12 @@
         STATE.cat = c; STATE.plats = {}; render();
       }
     }
+  });
+
+  var rt = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(syncSticky, 120);
   });
 
   /* ============ 启动 ============ */

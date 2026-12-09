@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据录入 · 灯具竞品比价</title>
+<style>
+  :root{
+    --bg:#FAF8F5; --surface:#fff; --surface-2:#FDFBF8;
+    --border:#EDE4D8; --border-2:#E0D5C6;
+    --text:#221E1A; --text-2:#6B635A; --text-3:#9A9083;
+    --accent:#8B5E3C; --accent-soft:rgba(139,94,60,.12);
+    --bad:#C0392B; --bad-soft:rgba(192,57,43,.07);
+    --ok:#2E7D5B;
+    --radius:12px;
+    --barh:56px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg);color:var(--text);
+    font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,select{font:inherit;color:inherit}
+
+  /* ---------- 顶栏 ---------- */
+  .bar{
+    position:sticky;top:0;z-index:30;background:rgba(250,248,245,.94);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--border);
+  }
+  .bar-in{
+    max-width:100%;padding:0 18px;min-height:56px;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  .ttl{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .ttl strong{font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .ttl .sub{
+    font-size:11.5px;color:var(--text-3);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .ttl .sub b{color:var(--bad);font-weight:600}
+  .acts{display:flex;align-items:center;gap:7px;margin-left:auto;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;
+    background:var(--surface);border:1px solid var(--border-2);border-radius:8px;
+    font-size:12.5px;color:var(--text-2);cursor:pointer;white-space:nowrap;
+    transition:border-color .13s,background .13s,color .13s;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary:hover{background:#7A5233;color:#fff}
+  .btn.ghost{background:transparent}
+  .btn:active{transform:translateY(.5px)}
+
+  .banner{
+    padding:8px 18px;font-size:12px;color:var(--text-2);
+    background:#FFF9EC;border-top:1px solid #F0E3C6;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .banner b{color:#8A6A16}
+  .banner .link{color:var(--accent);text-decoration:underline;cursor:pointer}
+
+  /* ---------- 提示条 ---------- */
+  .tips{
+    padding:8px 18px;font-size:11.5px;color:var(--text-3);
+    display:flex;gap:16px;flex-wrap:wrap;align-items:center;
+  }
+  .tips kbd{
+    display:inline-block;padding:1px 5px;border:1px solid var(--border-2);border-radius:4px;
+    background:var(--surface);font:11px/1.4 inherit;color:var(--text-2);
+  }
+
+  /* ---------- 表格 ---------- */
+  .wrapx{overflow:auto;max-height:calc(100vh - var(--barh) - 30px);padding-bottom:80px}
+  table{border-collapse:separate;border-spacing:0;background:var(--surface)}
+  th,td{padding:0;text-align:left;vertical-align:middle}
+  thead th{
+    position:sticky;top:0;z-index:12;
+    background:var(--surface-2);border-bottom:1px solid var(--border);
+    padding:8px 8px 7px;font-size:11px;font-weight:600;color:var(--text-2);
+    white-space:nowrap;
+    box-shadow:0 3px 8px -4px rgba(60,44,28,.28);
+  }
+  thead th .req{color:var(--bad);margin-left:1px}
+  thead th .k{display:block;font-size:9.5px;font-weight:400;color:var(--text-3);letter-spacing:.02em}
+
+  tbody td{border-bottom:1px solid var(--border);position:relative;background:var(--surface)}
+  tbody tr:nth-child(even) td{background:#FEFDFB}
+  tbody tr:hover td{background:var(--surface-2)}
+  tbody tr.badrow td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+
+  .cell{
+    width:100%;height:34px;padding:0 7px;border:1px solid transparent;border-radius:6px;
+    background:transparent;font-size:12.5px;line-height:32px;color:var(--text);
+    text-overflow:ellipsis;
+  }
+  .cell:hover{border-color:var(--border)}
+  .cell:focus{
+    outline:none;border-color:var(--accent);background:var(--surface);
+    box-shadow:0 0 0 3px var(--accent-soft);position:relative;z-index:5;
+  }
+  .cell.bad{border-color:var(--bad);background:var(--bad-soft)}
+  .cell.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .cell.price{color:var(--accent)}
+
+  /* 平台色点：贴在输入框左边缘 */
+  td.c-平台 .cell{border-left:3px solid var(--pc,var(--border-2));padding-left:7px}
+  td.c-平台 .cell.bad{border-left-color:var(--bad)}
+
+  /* 主图 URL + 缩略图 */
+  .uc{position:relative;display:flex;align-items:center}
+  .uc .cell{padding-right:28px}
+  .uc .mini{
+    position:absolute;right:4px;width:22px;height:22px;border-radius:4px;object-fit:cover;
+    border:1px solid var(--border);display:none;background:#F5F0E7;pointer-events:none;
+  }
+  .uc .mini.on{display:block}
+
+  /* 序号列与操作列 */
+  th.ix,td.ix{
+    position:sticky;left:0;z-index:11;width:46px;
+    background:var(--surface-2);border-right:1px solid var(--border);
+    text-align:center;font-size:11px;color:var(--text-3);
+    font-variant-numeric:tabular-nums;
+  }
+  tbody td.ix{background:#FDFAF6}
+  thead th.ix{z-index:14}
+  th.op,td.op{
+    position:sticky;right:0;z-index:11;width:70px;
+    background:var(--surface-2);border-left:1px solid var(--border);
+    text-align:center;white-space:nowrap;
+  }
+  tbody td.op{background:#FDFAF6}
+  thead th.op{z-index:14}
+  .opb{
+    display:inline-block;width:24px;height:24px;padding:0;
+    border:1px solid transparent;border-radius:6px;background:transparent;
+    color:var(--text-3);cursor:pointer;font-size:12px;line-height:22px;text-align:center;
+  }
+  .opb:hover{border-color:var(--border-2);color:var(--accent);background:var(--surface)}
+  .opb.del:hover{color:var(--bad);border-color:#E8C4BE}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+    background:#2A2521;color:#fff;font-size:12.5px;padding:9px 16px;border-radius:9px;
+    box-shadow:0 8px 24px rgba(34,30,26,.22);
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  .empty{padding:40px 18px;text-align:center;color:var(--text-3);font-size:12.5px}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="ttl">
+      <strong>数据录入</strong>
+      <span class="sub" id="stat">加载中…</span>
+    </div>
+    <div class="acts">
+      <button class="btn primary" id="add">＋ 新增一行</button>
+      <label class="btn" for="file">导入 CSV</label>
+      <input type="file" id="file" accept=".csv,text/csv" hidden>
+      <button class="btn" id="chk">检测图片</button>
+      <button class="btn" id="dl">导出 CSV</button>
+      <button class="btn ghost" id="copy">复制全部</button>
+      <a class="btn ghost" href="./" target="_blank" rel="noopener">← 看板</a>
+    </div>
+  </div>
+  <div class="banner" id="banner" hidden></div>
+</header>
+
+<div class="tips">
+  <span><kbd>Tab</kbd> 下一个单元格</span>
+  <span><kbd>Enter</kbd> 同一列下一行</span>
+  <span>从 Excel 复制一行（Tab 分隔）直接粘贴，自动向右填满</span>
+  <span>必填列标 <span style="color:#C0392B">*</span>，红框表示待修</span>
+  <span>改动会自动存在本机浏览器，刷新不丢</span>
+</div>
+
+<main class="wrapx" id="wrap">
+  <table id="t">
+    <thead id="th"></thead>
+    <tbody id="tb"></tbody>
+  </table>
+  <div class="empty" id="empty" hidden>还没有数据，点右上角「＋ 新增一行」开始</div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<datalist id="dl-平台"></datalist>
+<datalist id="dl-品类"></datalist>
+<datalist id="dl-店铺类型"></datalist>
+<datalist id="dl-头数"></datalist>
+<datalist id="dl-含光源"></datalist>
+<datalist id="dl-包邮"></datalist>
+
+<script>
+(function () {
+  'use strict';
+
+  var CSV_PATH = 'data/compare.csv';
+  var DRAFT_KEY = 'lighting-comp-draft-v1';
+
+  /* 平台配色：与 app.js 的 PLATFORM_STYLES 保持一致 */
+  var PLAT = {
+    '京东': '#E1251B',
+    '淘宝': '#FFB400',
+    '抖店': '#1C7DFF',
+    '拼多多': '#E22E24'
+  };
+
+  /* 列定义：k 必须与 CSV 表头完全一致 */
+  var COLS = [
+    { k: '款型',     w: 74,  req: 1, ph: 'ZG-01' },
+    { k: '品类',     w: 104, req: 1, list: '品类' },
+    { k: '平台',     w: 84,  req: 1, list: '平台' },
+    { k: '店铺',     w: 190, req: 1, ph: '某某旗舰店' },
+    { k: '店铺类型', w: 108, list: '店铺类型' },
+    { k: '品牌',     w: 76 },
+    { k: '商品标题', w: 260 },
+    { k: '规格',     w: 116, ph: '三头 Ø45cm' },
+    { k: '材质',     w: 100, ph: '黄铜+玻璃' },
+    { k: '头数',     w: 74,  list: '头数' },
+    { k: '直径',     w: 78,  ph: 'Ø45cm' },
+    { k: '含光源',   w: 84,  list: '含光源' },
+    { k: '到手价',   w: 84,  req: 1, num: 1, price: 1 },
+    { k: '划线价',   w: 84,  num: 1 },
+    { k: '包邮',     w: 68,  list: '包邮' },
+    { k: '发货地',   w: 96,  ph: '广东中山' },
+    { k: '销量显示', w: 106, ph: '月销 200+' },
+    { k: '主图URL',  w: 210, req: 1, url: 1, thumb: 1 },
+    { k: '商品链接', w: 230, req: 1, url: 1 },
+    { k: '采集日期', w: 122, req: 1, date: 1 },
+    { k: '备注',     w: 150 }
+  ];
+
+  var LIST_SRC = {
+    '平台': ['京东', '淘宝', '抖店', '拼多多'],
+    '品类': ['中古风吊灯', '吸顶灯', '筒灯', '射灯', '灯带', '落地灯'],
+    '店铺类型': ['品牌旗舰店', '品牌专卖店', '设计集合店', '工厂店', '个人白牌'],
+    '头数': ['单头', '三头', '五头', '八头'],
+    '含光源': ['含光源', '不含光源'],
+    '包邮': ['是', '否']
+  };
+
+  var rows = [];
+  var header = [];
+  var dirty = false;
+  var saveTimer = null;
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var tb = $('#tb'), th = $('#th');
+
+  /* ---------------- CSV ---------------- */
+  function parseCSV(text) {
+    text = String(text).replace(/^\uFEFF/, '');
+    var out = [], row = [], cur = '', q = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { cur += '"'; i++; } else q = false;
+        } else cur += c;
+      } else if (c === '"') { q = true; }
+      else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n') { row.push(cur); out.push(row); row = []; cur = ''; }
+      else if (c === '\r') { /* 跳过 */ }
+      else cur += c;
+    }
+    if (cur !== '' || row.length) { row.push(cur); out.push(row); }
+    return out.filter(function (r) { return r.some(function (v) { return v !== ''; }); });
+  }
+
+  function csvCell(v) {
+    v = v == null ? '' : String(v);
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+
+  function toCSV(list, cols) {
+    var lines = [cols.join(',')];
+    list.forEach(function (r) {
+      lines.push(cols.map(function (k) { return csvCell(r[k]); }).join(','));
+    });
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+
+  /* ---------------- 校验 ---------------- */
+  function isBad(k, v) {
+    var c = COLS.filter(function (x) { return x.k === k; })[0] || {};
+    v = v == null ? '' : String(v);
+    if (c.req && !v.trim()) return true;
+    if (c.num && v !== '' && !(isFinite(+v) && +v >= 0)) return true;
+    if (c.num && c.req && !(+v > 0)) return true;
+    if (c.date && v !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return true;
+    if (c.url && v !== '') {
+      if (!/^https?:\/\//i.test(v) && !/^images\//i.test(v) && !/^data:/i.test(v)) return true;
+    }
+    if (k === '到手价' && v !== '' && !(+v > 0)) return true;
+    return false;
+  }
+
+  function rowBad(r) {
+    return COLS.some(function (c) { return isBad(c.k, r[c.k]); });
+  }
+
+  /* ---------------- 渲染 ---------------- */
+  function buildHead() {
+    var h = '<tr><th class="ix">#</th>';
+    COLS.forEach(function (c) {
+      h += '<th style="min-width:' + c.w + 'px">' + c.k +
+        (c.req ? '<span class="req">*</span>' : '') +
+        (c.num ? '<span class="k">数字</span>' : '') +
+        (c.date ? '<span class="k">YYYY-MM-DD</span>' : '') +
+        (c.url ? '<span class="k">链接</span>' : '') +
+        '</th>';
+    });
+    h += '<th class="op">操作</th></tr>';
+    th.innerHTML = h;
+  }
+
+  function cellHTML(c, r, i) {
+    var v = r[c.k] == null ? '' : r[c.k];
+    var cls = 'cell' + (c.num ? ' num' : '') + (c.price ? ' price' : '');
+    var attrs = ' data-r="' + i + '" data-k="' + c.k + '"';
+    if (c.list) attrs += ' list="dl-' + c.list + '"';
+    if (c.date) attrs += ' type="date"';
+    if (c.num) attrs += ' inputmode="decimal"';
+    var ph = c.ph ? ' placeholder="' + c.ph + '"' : '';
+
+    if (c.thumb) {
+      return '<td class="c-' + c.k + '"><div class="uc">' +
+        '<input class="' + cls + '" value="' + esc(v) + '"' + attrs + ph + '>' +
+        '<img class="mini" alt="" data-src="' + esc(v) + '">' +
+        '</div></td>';
+    }
+    return '<td class="c-' + c.k + '"><input class="' + cls + '" value="' + esc(v) + '"' + attrs + ph + '></td>';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function render() {
+    if (!rows.length) {
+      tb.innerHTML = '';
+      $('#empty').hidden = false;
+      updateStat();
+      return;
+    }
+    $('#empty').hidden = true;
+    var buf = '';
+    rows.forEach(function (r, i) {
+      buf += '<tr data-r="' + i + '"' + (rowBad(r) ? ' class="badrow"' : '') + '>' +
+        '<td class="ix">' + (i + 1) + '</td>';
+      COLS.forEach(function (c) { buf += cellHTML(c, r, i); });
+      buf += '<td class="op">' +
+        '<button class="opb" data-act="dup" data-r="' + i + '" title="复制这一行">⧉</button>' +
+        '<button class="opb del" data-act="del" data-r="' + i + '" title="删除这一行">✕</button>' +
+        '</td></tr>';
+    });
+    tb.innerHTML = buf;
+    paint();
+    updateStat();
+  }
+
+  /* 给单元格上色与图片缩略 */
+  function paint() {
+    Array.prototype.forEach.call(tb.querySelectorAll('.cell'), function (inp) {
+      var k = inp.dataset.k, i = +inp.dataset.r, v = inp.value;
+      inp.classList.toggle('bad', isBad(k, v));
+      if (k === '平台') {
+        var td = inp.closest('td');
+        td.style.setProperty('--pc', PLAT[v] || 'var(--border-2)');
+      }
+    });
+    Array.prototype.forEach.call(tb.querySelectorAll('.mini'), function (img) {
+      var src = img.dataset.src;
+      if (!src) { img.classList.remove('on'); return; }
+      if (img.getAttribute('src') === src) return;
+      img.setAttribute('src', src);
+      img.onload = function () {
+        if (img.naturalWidth < 8) return;
+        img.classList.add('on');
+      };
+      img.onerror = function () { img.classList.remove('on'); };
+    });
+  }
+
+  function updateStat() {
+    var bad = 0, img = 0;
+    rows.forEach(function (r) {
+      if (rowBad(r)) bad++;
+      if (r['主图URL'] && !isBad('主图URL', r['主图URL'])) img++;
+    });
+    var cats = {}, plats = {};
+    rows.forEach(function (r) {
+      if (r['品类']) cats[r['品类']] = 1;
+      if (r['平台']) plats[r['平台']] = 1;
+    });
+    var txt = '共 ' + rows.length + ' 行 · ' + Object.keys(cats).length + ' 个品类 · ' +
+      Object.keys(plats).length + ' 个平台';
+    if (bad) txt += ' · <b>' + bad + ' 行待修</b>';
+    $('#stat').innerHTML = txt;
+  }
+
+  /* ---------------- 交互 ---------------- */
+  function emptyRow() {
+    var o = {};
+    COLS.forEach(function (c) { o[c.k] = ''; });
+    o['品类'] = rows.length ? (rows[rows.length - 1]['品类'] || '') : '';
+    o['款型'] = rows.length ? (rows[rows.length - 1]['款型'] || '') : '';
+    o['采集日期'] = today();
+    o['含光源'] = '含光源';
+    o['包邮'] = '是';
+    return o;
+  }
+
+  function today() {
+    var d = new Date(), m = d.getMonth() + 1, dd = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (dd < 10 ? '0' + dd : dd);
+  }
+
+  function markDirty() {
+    dirty = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveDraft, 500);
+  }
+
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ rows: rows, ts: Date.now() }));
+    } catch (e) { /* 超配额就不存 */ }
+  }
+
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+
+  tb.addEventListener('input', function (e) {
+    var inp = e.target;
+    if (!inp.classList.contains('cell')) return;
+    rows[+inp.dataset.r][inp.dataset.k] = inp.value;
+    inp.classList.toggle('bad', isBad(inp.dataset.k, inp.value));
+    if (inp.dataset.k === '平台') {
+      inp.closest('td').style.setProperty('--pc', PLAT[inp.value] || 'var(--border-2)');
+    }
+    if (inp.dataset.k === '主图URL') {
+      var img = inp.parentNode.querySelector('.mini');
+      if (img) { img.classList.remove('on'); img.dataset.src = inp.value; }
+    }
+    updateStat();
+    markDirty();
+  });
+
+  /* Enter → 同列下一行；Tab 交给浏览器 */
+  tb.addEventListener('keydown', function (e) {
+    var inp = e.target;
+    if (!inp.classList.contains('cell')) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      var k = inp.dataset.k, r = +inp.dataset.r + 1;
+      if (r >= rows.length) {
+        rows.push(emptyRow());
+        render();
+      }
+      var nx = tb.querySelector('.cell[data-r="' + r + '"][data-k="' + k + '"]');
+      if (nx) { nx.focus(); nx.select && nx.select(); }
+    }
+  });
+
+  /* 从 Excel 粘贴一行：按 Tab 拆开，向右填 */
+  tb.addEventListener('paste', function (e) {
+    var inp = e.target;
+    if (!inp.classList.contains('cell')) return;
+    var txt = (e.clipboardData || window.clipboardData).getData('text');
+    if (!txt || txt.indexOf('\t') < 0) return;   /* 单格粘贴走默认 */
+    e.preventDefault();
+    var parts = txt.replace(/\r/g, '').replace(/\n$/, '').split('\t');
+    var i = +inp.dataset.r;
+    var k0 = COLS.map(function (c) { return c.k; }).indexOf(inp.dataset.k);
+    parts.forEach(function (v, j) {
+      var k = COLS[k0 + j];
+      if (k) rows[i][k.k] = v.trim();
+    });
+    render();
+    markDirty();
+    toast('已填入 ' + Math.min(parts.length, COLS.length - k0) + ' 列');
+  });
+
+  tb.addEventListener('click', function (e) {
+    var b = e.target.closest('.opb');
+    if (!b) return;
+    var i = +b.dataset.r;
+    if (b.dataset.act === 'del') {
+      if (!confirm('删除第 ' + (i + 1) + ' 行「' + (rows[i]['店铺'] || '空行') + '」？')) return;
+      rows.splice(i, 1);
+      render(); markDirty();
+      toast('已删除');
+    } else {
+      var copy = {};
+      COLS.forEach(function (c) { copy[c.k] = rows[i][c.k]; });
+      rows.splice(i + 1, 0, copy);
+      render(); markDirty();
+      toast('已复制到下一行');
+    }
+  });
+
+  $('#add').addEventListener('click', function () {
+    rows.push(emptyRow());
+    render();
+    var last = rows.length - 1;
+    var f = tb.querySelector('.cell[data-r="' + last + '"][data-k="店铺"]');
+    if (f) f.focus();
+    markDirty();
+    if (rows.length === 1) toast('新行已加到末尾');
+  });
+
+  /* ---------------- 导入 / 导出 ---------------- */
+  $('#file').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var tbl = parseCSV(fr.result);
+      if (tbl.length < 2) { toast('文件里没有数据行'); return; }
+      var head = tbl[0].map(function (s) { return s.trim(); });
+      var missing = COLS.filter(function (c) { return head.indexOf(c.k) < 0; });
+      if (missing.length) {
+        toast('表头缺少：' + missing.map(function (c) { return c.k; }).join('、'));
+        return;
+      }
+      rows = tbl.slice(1).map(function (line) {
+        var o = {};
+        COLS.forEach(function (c) { o[c.k] = (line[head.indexOf(c.k)] || '').trim(); });
+        return o;
+      });
+      header = head;
+      render(); markDirty();
+      toast('已导入 ' + rows.length + ' 行');
+    };
+    fr.readAsText(f, 'utf-8');
+    this.value = '';
+  });
+
+  function download() {
+    var csv = toCSV(rows, COLS.map(function (c) { return c.k; }));
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'compare.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast('已导出 compare.csv，替换仓库里的同名文件');
+  }
+  $('#dl').addEventListener('click', download);
+
+  $('#copy').addEventListener('click', function () {
+    var csv = toCSV(rows, COLS.map(function (c) { return c.k; }));
+    var done = function () { toast('已复制 ' + rows.length + ' 行，可直接粘进 GitHub 文件编辑器'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(csv).then(done, fallback);
+    } else fallback();
+
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = csv;
+      ta.style.cssText = 'position:fixed;top:-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { toast('复制失败，请改用「导出 CSV」'); }
+      ta.remove();
+    }
+  });
+
+  /* 检测主图是否真能打开（本地相对路径 + 外链都试） */
+  $('#chk').addEventListener('click', function () {
+    var list = Array.prototype.slice.call(tb.querySelectorAll('.mini'));
+    if (!list.length) { toast('还没有主图 URL'); return; }
+    var ok = 0, fail = 0, i = 0;
+    toast('正在检测 ' + list.length + ' 张图…');
+    (function next() {
+      if (i >= list.length) {
+        if (fail) {
+          var msg = fail + ' 张打不开（已标红），' + ok + ' 张正常';
+          var bad = list.filter(function (x) { return x.dataset.fail === '1'; });
+          bad.forEach(function (x) {
+            var cell = x.parentNode.querySelector('.cell');
+            if (cell) cell.style.borderColor = '#C0392B';
+          });
+          toast(msg);
+        } else toast(ok + ' 张图都能打开');
+        return;
+      }
+      var img = list[i++], src = img.dataset.src || img.getAttribute('src');
+      if (!src) { next(); return; }
+      var p = new Image();
+      var fin = function (good) {
+        img.dataset.fail = good ? '0' : '1';
+        good ? ok++ : fail++;
+        next();
+      };
+      p.onload = function () { fin(!(p.naturalWidth < 8)); };
+      p.onerror = function () { fin(false); };
+      p.src = src;
+      setTimeout(function () { if (!p.complete) fin(false); }, 6000);
+    })();
+  });
+
+  /* ---------------- 草稿 ---------------- */
+  function draftBanner(ts) {
+    var b = $('#banner');
+    var t = new Date(ts);
+    var hh = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+    b.hidden = false;
+    b.innerHTML = '正在编辑<b>本机草稿</b>（' + hh + ' 自动保存，未提交到仓库）。' +
+      '<span class="link" id="drop">放弃草稿，回到仓库版本</span>';
+    $('#drop').onclick = function () {
+      localStorage.removeItem(DRAFT_KEY);
+      location.reload();
+    };
+  }
+
+  /* ---------------- 启动 ---------------- */
+  function buildLists() {
+    Object.keys(LIST_SRC).forEach(function (name) {
+      var dl = document.getElementById('dl-' + name);
+      if (dl) dl.innerHTML = LIST_SRC[name].map(function (v) {
+        return '<option value="' + esc(v) + '">';
+      }).join('');
+    });
+  }
+
+  function boot(text) {
+    var tbl = parseCSV(text);
+    header = tbl[0].map(function (s) { return s.trim(); });
+    var base = tbl.slice(1).map(function (line) {
+      var o = {};
+      COLS.forEach(function (c) { o[c.k] = (line[header.indexOf(c.k)] || '').trim(); });
+      return o;
+    });
+
+    var draft = null;
+    try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { draft = null; }
+
+    if (draft && draft.rows && draft.rows.length) {
+      rows = draft.rows.map(function (r) {
+        var o = {};
+        COLS.forEach(function (c) { o[c.k] = r[c.k] == null ? '' : r[c.k]; });
+        return o;
+      });
+      draftBanner(draft.ts);
+    } else {
+      rows = base;
+    }
+    render();
+  }
+
+  /* 顶栏高度 → 表头吸顶偏移，否则滚动时表头会藏到顶栏后面 */
+  function syncBar() {
+    var b = document.querySelector('.bar');
+    document.documentElement.style.setProperty('--barh', (b ? b.offsetHeight : 56) + 'px');
+  }
+  syncBar();
+  window.addEventListener('resize', syncBar);
+
+  buildLists();
+  buildHead();
+
+  fetch(CSV_PATH, { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(boot)
+    .catch(function (e) {
+      $('#stat').innerHTML = '读不到 ' + CSV_PATH + '（' + e.message + '），可以直接点「新增一行」新建';
+      rows = [];
+      render();
+    });
+})();
+</script>
+</body>
+</html>
