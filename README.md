@@ -18,6 +18,7 @@ lighting-comp/
 │   ├── style.css
 │   ├── app.js
 │   ├── edit.html               ← 表格录入页（推荐用这个改数据）
+│   ├── 404.html                ← 地址敲错时的提示页
 │   ├── data/compare.csv        ← 数据只改这个文件
 │   └── images/                 ← 示例图表（换成真实图后建议删掉）
 ├── functions/api/img.js        ← 可选：图片代理（默认不启用）
@@ -151,10 +152,26 @@ var USE_IMAGE_PROXY = true;
 浏览器的安全策略不允许直接双击 `index.html` 读取 CSV，需要起个本地服务：
 
 ```bash
-cd lighting-comp
+cd lighting-comp/public     # 注意：进到 public 里起服务
 python -m http.server 8080
-# 打开 http://localhost:8080/public/
+# 看板   http://localhost:8080/
+# 录入页 http://localhost:8080/edit.html
 ```
+
+> 页面用的是绝对路径（`/style.css`、`/data/compare.csv`），和线上一致。
+> 如果在 `lighting-comp` 根目录起服务，要访问 `localhost:8080/public/`，路径会错。
+
+## 六点五、线上地址怎么拼
+
+**部署时输出目录填的是 `public`，所以站点的根就是 `public/`**，地址里不要再写 `public`：
+
+| 页面 | 正确 | 错误 |
+|---|---|---|
+| 看板 | `https://xxx.pages.dev/` | `https://xxx.pages.dev/public/` |
+| 录入页 | `https://xxx.pages.dev/edit.html` | `https://xxx.pages.dev/public/edit.html` |
+
+写错会落到 `404.html`（一个带两个入口按钮的提示页），不会白屏。
+曾经因为地址多写了 `/public/`，Pages 兜底返回了 `index.html`，而 CSS 相对路径又指向不存在的 `/public/style.css`，结果页面上只剩一堆没有样式的文字——现在路径改成绝对路径 + 404 兜底，这个坑已经封住。
 
 ## 七、常见问题
 

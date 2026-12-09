@@ -168,7 +168,7 @@
       <button class="btn" id="chk">检测图片</button>
       <button class="btn" id="dl">导出 CSV</button>
       <button class="btn ghost" id="copy">复制全部</button>
-      <a class="btn ghost" href="./" target="_blank" rel="noopener">← 看板</a>
+      <a class="btn ghost" href="/" target="_blank" rel="noopener">← 看板</a>
     </div>
   </div>
   <div class="banner" id="banner" hidden></div>
@@ -203,7 +203,7 @@
 (function () {
   'use strict';
 
-  var CSV_PATH = 'data/compare.csv';
+  var CSV_PATH = '/data/compare.csv';
   var DRAFT_KEY = 'lighting-comp-draft-v1';
 
   /* 平台配色：与 app.js 的 PLATFORM_STYLES 保持一致 */
@@ -679,7 +679,11 @@
   buildHead();
 
   fetch(CSV_PATH, { cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(function (txt) {
+      if (/^\s*<(!doctype|html)/i.test(txt)) throw new Error('返回 HTML，路径不存在');
+      return txt;
+    })
     .then(boot)
     .catch(function (e) {
       $('#stat').innerHTML = '读不到 ' + CSV_PATH + '（' + e.message + '），可以直接点「新增一行」新建';

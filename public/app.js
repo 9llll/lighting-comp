@@ -10,7 +10,7 @@
   // 同时在仓库根目录放 functions/api/img.js（见 README）
   var USE_IMAGE_PROXY = false;
 
-  var CSV_PATH = 'data/compare.csv';
+  var CSV_PATH = '/data/compare.csv';
 
   /* ---------- 平台配色 ---------- */
   // color = 平台主色；fg = 该色块上的文字色（浅色平台用深字，保证对比度）
@@ -528,15 +528,22 @@
       '<div class="card" style="padding:28px 24px;margin-top:16px;line-height:1.9">'
       + '<b>数据读取失败</b><br>'
       + '<span style="color:#6B635A;font-size:13px">' + esc(msg) + '<br>'
-      + '若你是直接双击打开 index.html，浏览器会拦截本地文件请求。请在项目根目录执行：<br>'
+      + '若你是直接双击打开 index.html，浏览器会拦截本地文件请求。请在 <b>public</b> 目录下执行：<br>'
       + '<code style="background:#F2ECE3;padding:2px 6px;border-radius:4px">python -m http.server 8080</code>'
-      + ' 后访问 http://localhost:8080/public/</span></div>';
+      + ' 后访问 http://localhost:8080/</span></div>';
   }
 
   fetch(CSV_PATH, { cache: 'no-store' })
     .then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status + ' · ' + CSV_PATH);
       return r.text();
+    })
+    .then(function (txt) {
+      /* Pages 对不存在的路径会兜底返回 HTML，这里识别出来给出准确提示 */
+      if (/^\s*<(!doctype|html)/i.test(txt)) {
+        throw new Error('返回的是 HTML 而不是 CSV，路径 ' + CSV_PATH + ' 不存在');
+      }
+      return txt;
     })
     .then(boot)
     .catch(function (e) { fail(e.message || '未知错误'); });
